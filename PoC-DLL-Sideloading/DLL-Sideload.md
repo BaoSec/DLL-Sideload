@@ -103,16 +103,21 @@ If the application runs and displays a messagebox, it proves that DLL sideloadin
 ### 2.1 Find a pair DLL-Sideload
 Use Process Monitor to check what DLLs GUP.exe loads.
 ![](images/processmonitor.png)
+
 Here, we see that GUP.exe loads a DLL named libcurl.dll. And the order displayed looks like Windows is searching for the DLL file in a search order.
 
 Let's try creating a fake DLL file with the same name, libcurl.dll, and then run GUP.exe again.
 ![](images/error-function.png)
+
 When using a dummy DLL file, it loads successfully but reports an "unable to start correctly" error, meaning the DLL file is not running correctly. It doesn't include the same functions as the original DLL. Therefore, to check which functions the original DLL uses, use the PE-bear tool.
+
 ![](images/PETool.png)
+
 Here we see that the original DLL file contains four functions that need to be loaded for GUP.exe. Next, we need to identify which function is being used.
 
 Use the xdbg debugger tool to determine which functions GUP will call.
 ![](images/debug.png)
+
 The function loaded by GUP.exe has been identified.
 
 ### 2.2 Custom Messagebox in curl_easy_init function
@@ -132,6 +137,7 @@ void* __cdecl curl_easy_init(void)
 ```
 Copy the newly built DLL file into the GUP.exe folder, along with the gup.xml file (the file containing the GUP configuration).
 ![](images/test1.png)
+
 And execute GUP.exe will return a MessageBox
 ![](images/test2.png)
 
@@ -158,4 +164,5 @@ PoC-DLL-Sideloading/
 ├── DLL-Sideload.md
 └── images/
     └── *.png
+
 ```
